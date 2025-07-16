@@ -22,6 +22,9 @@
 	https://api.runeduniverse.net/runes4tools/r4m-pem-v1_1_0.xsd">
 
 	<modelVersion>1.1.0</modelVersion>
+	<overrides>
+		<disable-super-pom />
+	</overrides>
 	<executions>
 
 		<execution source="plugin" id="default">
@@ -47,6 +50,944 @@
 				</lifecycle>
 			</lifecycles>
 		</execution>
+
+		<!-- default-workflow -->
+		<execution source="workflow" id="default">
+			<triggers>
+				<always />
+			</triggers>
+			<lifecycles>
+				<lifecycle id="clean">
+					<phases>
+						<phase id="clean">
+							<goals>
+								<goal id="clean">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-clean-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+				<lifecycle id="default">
+					<phases>
+						<phase id="validate">
+							<goals>
+								<goal id="toolchain">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-toolchains-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+										<mode id="junit-jupiter" />
+									</modes>
+								</goal>
+								<goal id="format">
+									<groupId>net.revelc.code.formatter</groupId>
+									<artifactId>formatter-maven-plugin</artifactId>
+									<modes>
+										<mode id="dev" />
+										<mode id="format" />
+									</modes>
+								</goal>
+								<goal id="format">
+									<groupId>com.mycila</groupId>
+									<artifactId>license-maven-plugin</artifactId>
+									<modes>
+										<mode id="dev" />
+										<mode id="format" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="install">
+							<goals>
+								<goal id="install">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-install-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="deploy">
+							<goals>
+								<!-- attach-artifact could be removed -->
+								<!-- if maven could cache more effective -->
+								<goal id="attach-artifact" optional="true">
+									<modes>
+										<mode id="default" />
+									</modes>
+									<groupId>org.codehaus.mojo</groupId>
+									<artifactId>build-helper-maven-plugin</artifactId>
+								</goal>
+								<goal id="deploy">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-deploy-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+				<lifecycle id="site">
+					<phases>
+						<phase id="site">
+							<goals>
+								<goal id="site">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-site-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="site-deploy">
+							<goals>
+								<goal id="deploy">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-site-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="workflow" id="default">
+			<triggers>
+				<active-profile id="license-check" />
+			</triggers>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="validate">
+							<goals>
+								<goal id="check">
+									<groupId>com.mycila</groupId>
+									<artifactId>license-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="workflow" id="default">
+			<triggers>
+				<always />
+			</triggers>
+			<restrictions>
+				<property id="spotless.check.skip" inverted="true"
+					value="true" />
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="verify">
+							<goals>
+								<goal id="check">
+									<groupId>com.diffplug.spotless</groupId>
+									<artifactId>spotless-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<!-- java-workflow -->
+		<execution source="workflow" id="default">
+			<triggers>
+				<always />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>jar</packaging-procedure>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="process-resources">
+							<goals>
+								<goal id="resources">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-resources-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="process-test-resources">
+							<goals>
+								<goal id="testResources">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-resources-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="compile">
+							<goals>
+								<goal id="compile">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-compiler-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="test-compile">
+							<goals>
+								<goal id="testCompile">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-compiler-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="test">
+							<goals>
+								<goal id="test">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-surefire-plugin</artifactId>
+									<modes>
+										<mode id="dev" />
+										<mode id="junit-jupiter" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<!-- pack as jar -->
+		<execution source="workflow" id="default">
+			<triggers>
+				<always />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>jar</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="package">
+							<goals>
+								<goal id="jar">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-jar-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<!-- pack as hpi -->
+		<execution source="workflow" id="default">
+			<triggers>
+				<always />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="validate">
+							<goals>
+								<goal id="validate">
+									<groupId>org.jenkins-ci.tools</groupId>
+									<artifactId>maven-hpi-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+								<goal id="validate-hpi">
+									<groupId>org.jenkins-ci.tools</groupId>
+									<artifactId>maven-hpi-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="generate-sources">
+							<goals>
+								<goal id="generate">
+									<groupId>org.jvnet.localizer</groupId>
+									<artifactId>localizer-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="generate-test-sources">
+							<goals>
+								<goal id="insert-test">
+									<groupId>org.jenkins-ci.tools</groupId>
+									<artifactId>maven-hpi-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="process-classes">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.kohsuke</groupId>
+									<artifactId>access-modifier-checker</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="test-compile">
+							<goals>
+								<goal id="test-hpl">
+									<groupId>org.jenkins-ci.tools</groupId>
+									<artifactId>maven-hpi-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+								<goal id="resolve-test-dependencies">
+									<groupId>org.jenkins-ci.tools</groupId>
+									<artifactId>maven-hpi-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="process-test-classes">
+							<goals>
+								<goal id="test-runtime">
+									<groupId>org.jenkins-ci.tools</groupId>
+									<artifactId>maven-hpi-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="prepare-package">
+							<goals>
+								<goal id="process">
+									<groupId>io.jenkins.tools.maven</groupId>
+									<artifactId>license-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="package">
+							<goals>
+								<goal id="hpi">
+									<groupId>org.jenkins-ci.tools</groupId>
+									<artifactId>maven-hpi-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<!-- executions for configuration activisions inherited from org.jenkins-ci.plugin 
+			pom :: start -->
+		<execution source="packaging" id="add-source">
+			<triggers>
+				<default />
+				<active-profile id="dev-install" />
+				<active-profile id="install" />
+				<missing-profile id="test-junit-jupiter" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="generate-sources">
+							<goals>
+								<goal id="add-source">
+									<groupId>org.codehaus.mojo</groupId>
+									<artifactId>build-helper-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="attach-sources">
+			<triggers>
+				<active-profile id="jenkins-release" />
+				<active-profile id="produce-incrementals" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="package">
+							<goals>
+								<goal id="jar-no-fork">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-source-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="attach-test-sources">
+			<triggers>
+				<active-profile id="jenkins-release" />
+				<active-profile id="produce-incrementals" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+				<property id="no-test-jar" inverted="true" value="true" />
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="package">
+							<goals>
+								<goal id="test-jar-no-fork">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-source-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="attach-javadocs">
+			<triggers>
+				<active-profile id="jenkins-release" />
+				<active-profile id="produce-incrementals" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="package">
+							<goals>
+								<goal id="jar">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-javadoc-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<execution source="packaging" id="maybe-test-jar">
+			<triggers>
+				<default />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+				<property id="no-test-jar" inverted="true" value="true" />
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="package">
+							<goals>
+								<goal id="test-jar">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-jar-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<execution source="packaging" id="flatten">
+			<triggers>
+				<active-profile id="might-produce-incrementals" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="process-resources">
+							<goals>
+								<goal id="flatten">
+									<groupId>org.codehaus.mojo</groupId>
+									<artifactId>flatten-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<execution source="packaging" id="display-info">
+			<triggers>
+				<always />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="validate">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-enforcer-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<execution source="packaging" id="no-snapshots-in-release">
+			<triggers>
+				<default />
+				<on-call />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="validate">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-enforcer-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<execution source="packaging" id="spotbugs">
+			<triggers>
+				<on-call />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="verify">
+							<goals>
+								<goal id="check">
+									<groupId>com.github.spotbugs</groupId>
+									<artifactId>spotbugs-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<execution source="packaging" id="createTempDir">
+			<triggers>
+				<default />
+				<on-call />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="generate-test-resources">
+							<goals>
+								<goal id="run">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-antrun-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<!-- plugin: com.github.eirslett:frontend-maven-plugin -->
+		<execution source="packaging" id="install node and npm">
+			<triggers>
+				<active-profile id="node-execution" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="initialize">
+							<goals>
+								<goal id="install-node-and-npm">
+									<groupId>com.github.eirslett</groupId>
+									<artifactId>frontend-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="npm install">
+			<triggers>
+				<active-profile id="node-execution" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="initialize">
+							<goals>
+								<goal id="npm">
+									<groupId>com.github.eirslett</groupId>
+									<artifactId>frontend-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="npm mvnbuild">
+			<triggers>
+				<active-profile id="node-execution" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="generate-sources">
+							<goals>
+								<goal id="npm">
+									<groupId>com.github.eirslett</groupId>
+									<artifactId>frontend-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="npm mvntest">
+			<triggers>
+				<active-profile id="node-execution" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="test">
+							<goals>
+								<goal id="npm">
+									<groupId>com.github.eirslett</groupId>
+									<artifactId>frontend-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<execution source="packaging" id="install node and yarn">
+			<triggers>
+				<active-profile id="yarn-execution" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="initialize">
+							<goals>
+								<goal id="install-node-and-yarn">
+									<groupId>com.github.eirslett</groupId>
+									<artifactId>frontend-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="yarn install">
+			<triggers>
+				<active-profile id="yarn-execution" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="initialize">
+							<goals>
+								<goal id="yarn">
+									<groupId>com.github.eirslett</groupId>
+									<artifactId>frontend-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="yarn mvnbuild">
+			<triggers>
+				<active-profile id="yarn-execution" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="generate-sources">
+							<goals>
+								<goal id="yarn">
+									<groupId>com.github.eirslett</groupId>
+									<artifactId>frontend-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="yarn mvntest">
+			<triggers>
+				<active-profile id="yarn-execution" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="test">
+							<goals>
+								<goal id="yarn">
+									<groupId>com.github.eirslett</groupId>
+									<artifactId>frontend-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<!-- active-profile: enable-jacoco -->
+		<execution source="packaging" id="default">
+			<triggers>
+				<active-profile id="enable-jacoco" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="initialize">
+							<goals>
+								<goal id="prepare-agent">
+									<groupId>org.jacoco</groupId>
+									<artifactId>jacoco-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="report">
+			<triggers>
+				<active-profile id="enable-jacoco" />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="verify">
+							<goals>
+								<goal id="report">
+									<groupId>org.jacoco</groupId>
+									<artifactId>jacoco-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<!-- executions for configuration activisions inherited from org.jenkins-ci.plugin 
+			pom :: end -->
 
 	</executions>
 </project-execution-model>

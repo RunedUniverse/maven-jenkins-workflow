@@ -24,6 +24,10 @@
 	<modelVersion>1.1.0</modelVersion>
 	<overrides>
 		<disable-super-pom />
+		<disable-project-pom>
+			<groupId>org.jenkins-ci.plugins</groupId>
+			<artifactId>plugin</artifactId>
+		</disable-project-pom>
 	</overrides>
 	<executions>
 
@@ -86,7 +90,7 @@
 										<mode id="junit-jupiter" />
 									</modes>
 								</goal>
-								<goal id="format">
+								<goal id="format" optional="true">
 									<groupId>net.revelc.code.formatter</groupId>
 									<artifactId>formatter-maven-plugin</artifactId>
 									<modes>
@@ -94,7 +98,15 @@
 										<mode id="format" />
 									</modes>
 								</goal>
-								<goal id="format">
+								<goal id="apply" optional="true">
+									<groupId>com.diffplug.spotless</groupId>
+									<artifactId>spotless-maven-plugin</artifactId>
+									<modes>
+										<mode id="dev"/>
+										<mode id="format"/>
+									</modes>
+								</goal>
+								<goal id="format" optional="true">
 									<groupId>com.mycila</groupId>
 									<artifactId>license-maven-plugin</artifactId>
 									<modes>
@@ -676,6 +688,7 @@
 			</triggers>
 			<restrictions>
 				<packaging-procedure>hpi</packaging-procedure>
+				<property id="spotbugs.skip" inverted="true" value="true" />
 			</restrictions>
 			<lifecycles>
 				<lifecycle id="default">

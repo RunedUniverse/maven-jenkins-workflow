@@ -81,15 +81,6 @@
 					<phases>
 						<phase id="validate">
 							<goals>
-								<goal id="toolchain">
-									<groupId>org.apache.maven.plugins</groupId>
-									<artifactId>maven-toolchains-plugin</artifactId>
-									<modes>
-										<mode id="default" />
-										<mode id="dev" />
-										<mode id="junit-jupiter" />
-									</modes>
-								</goal>
 								<goal id="format" optional="true">
 									<groupId>net.revelc.code.formatter</groupId>
 									<artifactId>formatter-maven-plugin</artifactId>
@@ -102,8 +93,8 @@
 									<groupId>com.diffplug.spotless</groupId>
 									<artifactId>spotless-maven-plugin</artifactId>
 									<modes>
-										<mode id="dev"/>
-										<mode id="format"/>
+										<mode id="dev" />
+										<mode id="format" />
 									</modes>
 								</goal>
 								<goal id="format" optional="true">
@@ -112,6 +103,18 @@
 									<modes>
 										<mode id="dev" />
 										<mode id="format" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="initialize">
+							<goals>
+								<goal id="toolchain">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-toolchains-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
 									</modes>
 								</goal>
 							</goals>
@@ -296,8 +299,8 @@
 									<groupId>org.apache.maven.plugins</groupId>
 									<artifactId>maven-surefire-plugin</artifactId>
 									<modes>
+										<mode id="default" />
 										<mode id="dev" />
-										<mode id="junit-jupiter" />
 									</modes>
 								</goal>
 							</goals>
@@ -365,11 +368,36 @@
 								</goal>
 							</goals>
 						</phase>
+						<phase id="initialize" />
 						<phase id="generate-sources">
 							<goals>
 								<goal id="generate">
 									<groupId>org.jvnet.localizer</groupId>
 									<artifactId>localizer-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+						<phase id="process-sources" />
+						<phase id="generate-resources" />
+						<phase id="process-resources" />
+						<phase id="compile" />
+						<phase id="process-classes">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.kohsuke</groupId>
+									<artifactId>access-modifier-checker</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+								<goal id="process">
+									<groupId>io.jenkins.tools</groupId>
+									<artifactId>bridge-method-injector</artifactId>
 									<modes>
 										<mode id="default" />
 										<mode id="dev" />
@@ -389,18 +417,9 @@
 								</goal>
 							</goals>
 						</phase>
-						<phase id="process-classes">
-							<goals>
-								<goal id="enforce">
-									<groupId>org.kohsuke</groupId>
-									<artifactId>access-modifier-checker</artifactId>
-									<modes>
-										<mode id="default" />
-										<mode id="dev" />
-									</modes>
-								</goal>
-							</goals>
-						</phase>
+						<phase id="process-test-sources" />
+						<phase id="generate-test-resources" />
+						<phase id="process-test-resources" />
 						<phase id="test-compile">
 							<goals>
 								<goal id="test-hpl">
@@ -411,6 +430,11 @@
 										<mode id="dev" />
 									</modes>
 								</goal>
+							</goals>
+						</phase>
+						<phase id="process-test-classes">
+							<!-- jenkins prepares the test harness in this phase -->
+							<goals>
 								<goal id="resolve-test-dependencies">
 									<groupId>org.jenkins-ci.tools</groupId>
 									<artifactId>maven-hpi-plugin</artifactId>
@@ -419,10 +443,6 @@
 										<mode id="dev" />
 									</modes>
 								</goal>
-							</goals>
-						</phase>
-						<phase id="process-test-classes">
-							<goals>
 								<goal id="test-runtime">
 									<groupId>org.jenkins-ci.tools</groupId>
 									<artifactId>maven-hpi-plugin</artifactId>
@@ -432,6 +452,9 @@
 									</modes>
 								</goal>
 							</goals>
+						</phase>
+						<phase id="test">
+							<!-- inherited from java-workflow -->
 						</phase>
 						<phase id="prepare-package">
 							<goals>
@@ -627,89 +650,7 @@
 			</lifecycles>
 		</execution>
 
-		<execution source="packaging" id="display-info">
-			<triggers>
-				<always />
-			</triggers>
-			<restrictions>
-				<packaging-procedure>hpi</packaging-procedure>
-			</restrictions>
-			<lifecycles>
-				<lifecycle id="default">
-					<phases>
-						<phase id="validate">
-							<goals>
-								<goal id="enforce">
-									<groupId>org.apache.maven.plugins</groupId>
-									<artifactId>maven-enforcer-plugin</artifactId>
-									<modes>
-										<mode id="default" />
-										<mode id="dev" />
-									</modes>
-								</goal>
-							</goals>
-						</phase>
-					</phases>
-				</lifecycle>
-			</lifecycles>
-		</execution>
-
-		<execution source="packaging" id="no-snapshots-in-release">
-			<triggers>
-				<default />
-				<on-call />
-			</triggers>
-			<restrictions>
-				<packaging-procedure>hpi</packaging-procedure>
-			</restrictions>
-			<lifecycles>
-				<lifecycle id="default">
-					<phases>
-						<phase id="validate">
-							<goals>
-								<goal id="enforce">
-									<groupId>org.apache.maven.plugins</groupId>
-									<artifactId>maven-enforcer-plugin</artifactId>
-									<modes>
-										<mode id="default" />
-										<mode id="dev" />
-									</modes>
-								</goal>
-							</goals>
-						</phase>
-					</phases>
-				</lifecycle>
-			</lifecycles>
-		</execution>
-
-		<execution source="packaging" id="spotbugs">
-			<triggers>
-				<on-call />
-			</triggers>
-			<restrictions>
-				<packaging-procedure>hpi</packaging-procedure>
-				<property id="spotbugs.skip" inverted="true" value="true" />
-			</restrictions>
-			<lifecycles>
-				<lifecycle id="default">
-					<phases>
-						<phase id="verify">
-							<goals>
-								<goal id="check">
-									<groupId>com.github.spotbugs</groupId>
-									<artifactId>spotbugs-maven-plugin</artifactId>
-									<modes>
-										<mode id="default" />
-										<mode id="dev" />
-									</modes>
-								</goal>
-							</goals>
-						</phase>
-					</phases>
-				</lifecycle>
-			</lifecycles>
-		</execution>
-
+		<!-- testing -->
 		<execution source="packaging" id="createTempDir">
 			<triggers>
 				<default />
@@ -737,6 +678,174 @@
 				</lifecycle>
 			</lifecycles>
 		</execution>
+
+		<!-- plugin: org.apache.maven.plugins:maven-enforcer-plugin -->
+		<execution source="packaging" id="display-info">
+			<triggers>
+				<always />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="validate">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-enforcer-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="no-snapshots-in-release">
+			<triggers>
+				<default />
+				<on-call />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="validate">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-enforcer-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging" id="check-junit-imports">
+			<triggers>
+				<default />
+				<on-call />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="process-sources">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-enforcer-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging"
+			id="check-commons-lang-imports">
+			<triggers>
+				<default />
+				<on-call />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="process-sources">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-enforcer-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+		<execution source="packaging"
+			id="check-deprecated-stapler-imports">
+			<triggers>
+				<default />
+				<on-call />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="process-sources">
+							<goals>
+								<goal id="enforce">
+									<groupId>org.apache.maven.plugins</groupId>
+									<artifactId>maven-enforcer-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
+		<!-- plugin: com.github.spotbugs:spotbugs-maven-plugin -->
+		<execution source="packaging" id="spotbugs">
+			<triggers>
+				<always />
+			</triggers>
+			<restrictions>
+				<packaging-procedure>hpi</packaging-procedure>
+				<property id="spotbugs.skip" inverted="true" value="true" />
+			</restrictions>
+			<lifecycles>
+				<lifecycle id="default">
+					<phases>
+						<phase id="verify">
+							<goals>
+								<goal id="check">
+									<groupId>com.github.spotbugs</groupId>
+									<artifactId>spotbugs-maven-plugin</artifactId>
+									<modes>
+										<mode id="default" />
+										<mode id="dev" />
+									</modes>
+								</goal>
+							</goals>
+						</phase>
+					</phases>
+				</lifecycle>
+			</lifecycles>
+		</execution>
+
 
 		<!-- plugin: com.github.eirslett:frontend-maven-plugin -->
 		<execution source="packaging" id="install node and npm">

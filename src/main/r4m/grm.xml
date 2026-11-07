@@ -25,8 +25,20 @@
 
 	<modelVersion>1.0.0</modelVersion>
 	<goals>
-		<!-- formatting -->
+		<goal id="validate">
+			<!-- this goal updates the compiler version -->
+			<groupId>org.jenkins-ci.tools</groupId>
+			<artifactId>maven-hpi-plugin</artifactId>
+			<dependents>
+				<goal id="toolchain">
+					<!-- java version selection -->
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-toolchains-plugin</artifactId>
+				</goal>
+			</dependents>
+		</goal>
 
+		<!-- formatting -->
 		<goal id="format">
 			<groupId>com.mycila</groupId>
 			<artifactId>license-maven-plugin</artifactId>

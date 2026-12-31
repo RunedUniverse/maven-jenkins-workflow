@@ -114,6 +114,7 @@ bundleContext {
 
 					addModule( id: 'maven-jenkins-workflow',  path: '.',  name: 'Maven Jenkins Workflow',  tags: [ 'pack-jar', 'jdk-1.8.0' ] )
 				}
+				def parentMod = getModule(id: 'maven-jenkins-workflow');
 
 				stage('Init Modules') {
 					perModule(failFast: true) {
